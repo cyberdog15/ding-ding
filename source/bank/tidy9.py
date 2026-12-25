@@ -1,0 +1,34 @@
+# One pass over 9-more.txt: groups that mixed different things are split apart, and invented or meaningless entries go.
+import re
+p='bank/9-more.txt';s=open(p,encoding='utf8').read()
+H=re.compile('[\u3400-\u9fff\U00020000-\U0003ffff]')
+stem=lambda a:{w[:4] for w in re.findall(r"[a-z0-9]+",a.lower().replace('é','e')) if w not in('the','a','of','on','in','for','and','with','at','to','from')}
+SAME=set('''Red packet;Fai chun;Wedding dress;Lap cheong;Coca-Cola can;Joss paper;Fortune sticks;Manicure;British rule;ATV;Double-decker without air conditioning;China Motor Bus;KCR;Telephone booths;Rennie's Mill;CTV;Death penalty;Lift;Toilet;Dim sum;Hospital;Immigration;New flats;Cable car;Trainers;Comics fair;Hair Raiser;Tuition class;Library seat;Photo booth;Nightclub;Exchange shop;Feng shui master;Handrail;Ticket gates;Adverts;Passengers;Announcements;Bakery;Track;CCTV;Rubbish bin;Suitcase;Baby pram;Moving walkway;Buskers;Station guard;School pupils;Penalty notice;Artwork;Elder Octopus;Dry cleaner;Coke;Crisps;Sweets;Sausage;Rice roll;Rice ball;Biscuits;Sanitary towels;Stockings;Corn;Lotus leaf rice;Bao;Sun cream;Heat packs;Red packets;Best man;Kwan kwa;Flowers;Chinese restaurant;MC;Chinese matchmaker;E-fu noodles;Slideshow;Betrothal gifts;Wedding suit;Lawyer;Priest;Baby;Matching sashes;Almanac;Potty;Tiara;Party favours;Taking leftovers;Coach;Bridal suite;Changing dresses;Farewell line;Incense;Tam Jai;Foreign Correspondents' Club;Bok choy;Gai lan;Mandarin orange;Water spinach;Loofah;Aubergine;White radish;Coriander;Mushroom;Mustard greens;Chinese spinach;Melon;Cantaloupe;Chinese bayberry;Okra;Courgette;Chrysanthemum greens;Water caltrop;Wood ear;Perilla;Houttuynia;Sumo orange;Longkong;Sapodilla;Monk fruit;Cup;TV;Napkins;Tea towel;Kettle;Phone ringing for orders;Cash;Stairs to the mezzanine;Boss;Cook;Regulars;Students;Order codes;Rude service;Fly;Stack of instant noodles;Dripping air con;Heat;Sunscreen;Barbecue;Flip-flops;Swimsuit;Paddleboarding;Stargazing;Waterfall;Rice dumplings;Ocean Park Summer Splash;Tutorial classes;Travel to Japan;HKSAR Establishment Day;Body odour;UV umbrella;Prunella;Frogs;Bats;Ghost opera;Inflatable unicorn;Scouts camp;Vest;Bare-chested uncles;Rubber;Correction fluid;File;Watercolours;Sticky notes;Sticky tape;Single-line paper;Novel;iPad;Earphones;Sports shoes;Hairbrush;Money;Wallet;Key ring;Napkin;Thermos;Bread;Exam permit;Demerit slip;Penknife;Clay;Vocabulary book;Wheels'''.split(';'))
+DROP=set('''Bauhinia flag lapel;Vitasoy malt bottle;Star Ferry junk sail;Red sail;Prince Edward line;Swiss Army knife;Coconut juice;Iron egg;Lo shui;Bruce Lee's nunchaku;Tin Hau statue robe;Tsing Ma marker;Mandarin tree ribbon;Kumquat tree packets;Hong Kong Tourism junk logo;Black rain Red rain warning;Shroud office;Sugus wrapper;Kwan Tai face;Radio pirates;Now-closed bing sutt;Mido Cafe;Yung Kee old days;Tung Choi goldfish bags;Old Bank of China sign;Ritz-Carlton Central;Hyatt Regency Nathan Road;Cosmos Books old shop;Hung Hom old terminus;First class on the East Rail;Coins on the tram;Lunch delivery on a tray;Cinema on Nathan Road;Midnight cinema;Village houses;Neon Kowloon Panda sign;Tiger Balm Pagoda;Nam Koo Terrace;Bun mountain climbing by all;Double-tail cup noodles;Ming Pao Weekly print;Tai Ping Koon old shop;Saint Honore coupons;Colonial coins;Ten-dollar notes in paper;Boat dwellers of Yau Ma Tei;Harbour swimming race old route;Star Ferry first-class fare;Handwritten menus;McDonald's Birdie the Early Bird;Tin buckets in water rationing;Swindon Books;Red Pepper;Dymocks;Toys R Us Harbour City;Concubines;Dan Ryan's;Royal crest post boxes;A&W;Tigers;Tiger;Now;Old Hong Kong Club building;Warehouse sale old;Wedding banquet buffet;Windmill at Che Kung;Casting;Rennie station rumours;Escalator brush;Dinosaur;Moth;Paper tickets collected at the end;Fan old;Handwash;Smoke hoods;Paper towel;Magazine rack;Game of Candy Crush;Racecourse platform;Rainbow pillars;Red door lights;Neighbourhood map old;Convenience store cocktail;Hello Kitty steam bun;Steamed cheese sausage;Siu yuk rice box;Mahjong paper;Pig skin;Joss paper x;Pair of coconuts;Pouring wine tower;Tiger who dares;Peacock;Red string old;Pig's trotters;Gold pig necklace;Imanari;Signal 10 Ellen;Hon's;Kwun Kee;Mang Kee;An Nam;Life Café;Shek O Chinese and Thai;Black pudding fruit;Pumpkin shoots;Date old;Milk glass with a cow;Cup with red letters;Film location sign;Mahjong next door;Chinese clock with wrong time;Red paper packets on a tree;Fortune calendar;Snow cone;Fan with a towel;Ice cup;Sashimi;Cold siu mai;Smoky plum;Tin Hau rock pools;Bauhinia pods;Lavender;Hello Kitty fan;Oleander;Ice bucket;Eraser with a flag;Tai Kwun bricks;Set A and Set B;Mido Cafe old;Matchmaker's fan;Red Wine Tower;Kai Tak runway landings;Yes! magazine;Tung Choi;Bomb-shelter tunnels;Blockbuster x;Black Sheep;Cemetery bus;Lo Wu honey pomelo;Chungking Mansions curry;Sham Tseng roast goose;Lights going out for the pig;Fireworks at home;Vegetable farms;Foot binding;Skylight;Plants old;Man Fai old;Tsoi Kee'''.split(';'))
+GEM={'conv':('Po Chai Pills|Po Chai|保濟丸','Po Chai Pills are tiny herbal pellets in little glass vials, the old Hong Kong answer to an upset stomach.'),
+'wedding':('E-fu noodles|Yee mein|Yi mein|Longevity noodles|伊麵','E-fu noodles come near the end of the banquet, because long noodles stand for long life.'),
+'mtr':('Platform gap lights|Flashing gap lights|Flashing lights in the platform gap|月台空隙燈','Where a platform curves, lights flash down in the gap so you can see how far you have to step.'),
+'typhoon':('Shirley|雪麗','Shirley was the Signal 10 of August 1968, and its eye passed right over Hong Kong.')}
+out=[]
+for b in re.split(r'\n(?=@)',s.strip()):
+    ls=b.strip().split('\n');i=ls[0][1:].split('|')[0]
+    if i in GEM: ls[0]='|'.join(ls[0].split('|')[:3]+[GEM[i][1]])
+    if i=='typhoon': ls[0]=ls[0].replace("A typhoon name used in Hong Kong's part of the Pacific",'The name of a typhoon')
+    new=[ls[0]]
+    for l in ls[1:]:
+        h,body=l.split(':',1);res=[]
+        if h=='G' and i in GEM: new.append('G: '+GEM[i][0]);continue
+        for e in body.split(';'):
+            v=[x.strip() for x in e.split('|') if x.strip()]
+            first=v[0];v=[x for x in v if x not in DROP and not re.search(r' (old|x)$',x)]
+            en=[x for x in v if not H.search(x)];zh=[x for x in v if H.search(x)]
+            if not en: continue
+            if first in SAME or h=='G': res.append(en+zh);continue
+            cl=[]
+            for x in en:
+                c=next((c for c in cl if any(stem(x)&stem(y) for y in c)),None)
+                (c.append(x) if c else cl.append([x]))
+            cl[-1]+=zh;res+=cl
+        new.append(h+': '+'; '.join('|'.join(c) for c in res))
+    out.append('\n'.join(new))
+open(p,'w',encoding='utf8').write('\n\n'.join(out)+'\n')
